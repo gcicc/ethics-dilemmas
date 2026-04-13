@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ethics">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Ethics Dilemmas</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Inter:wght@300;400;500&display=swap');
+:root{--bg:#0d1117;--bg2:#161b22;--bg3:#1c2333;--sand:#c4a882;--text:#e6ddd0;--text-dim:#7d7567;--lavender:#9b8ec4;--sage:#7c9a72;--sky:#6ba3be;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.header{text-align:center;padding:16px 0 6px;width:100%;max-width:480px;}
+.header h1{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;letter-spacing:3px;color:var(--sand);text-transform:uppercase;}
+.header .sub{font-size:9px;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+.card{background:var(--bg2);border:1px solid rgba(196,168,130,0.06);border-radius:14px;padding:20px;margin:10px 0;width:100%;max-width:480px;}
+.card .num{font-size:9px;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;}
+.card .scenario{font-size:13px;line-height:1.7;color:var(--text);opacity:0.85;margin-bottom:14px;padding:10px 14px;border-left:2px solid rgba(196,168,130,0.15);background:rgba(0,0,0,0.15);border-radius:0 8px 8px 0;}
+.card .question{font-family:'Cormorant Garamond',serif;font-size:18px;font-style:italic;color:var(--sand);margin-bottom:14px;text-align:center;}
+.choices{display:flex;flex-direction:column;gap:6px;}
+.choice{background:var(--bg3);border:1px solid rgba(196,168,130,0.08);padding:12px;border-radius:10px;cursor:pointer;transition:all 0.2s;display:flex;justify-content:space-between;align-items:center;}
+.choice:active{transform:scale(0.98);}
+.choice.selected{border-color:var(--sand);background:rgba(196,168,130,0.06);}
+.choice .c-text{font-size:12px;color:var(--text);flex:1;}
+.choice .c-pct{font-size:16px;font-weight:500;color:var(--sand);min-width:45px;text-align:right;display:none;}
+.choice.revealed .c-pct{display:block;}
+.choice .c-bar{height:3px;background:var(--bg);border-radius:2px;margin-top:6px;overflow:hidden;display:none;}
+.choice.revealed .c-bar{display:block;}
+.c-bar-fill{height:100%;background:var(--sand);border-radius:2px;transition:width 0.8s ease;}
+.discuss{display:none;margin-top:14px;padding:12px;background:rgba(155,142,196,0.05);border-radius:8px;border-left:3px solid var(--lavender);}
+.discuss.show{display:block;}
+.discuss .d-label{font-size:8px;color:var(--lavender);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px;}
+.discuss .d-text{font-size:11px;color:var(--text);opacity:0.8;line-height:1.6;}
+.nav{display:flex;gap:10px;justify-content:center;margin:10px 0 20px;}
+.nav-btn{background:none;border:1px solid rgba(196,168,130,0.25);color:var(--sand);padding:8px 20px;border-radius:14px;font-family:'Cormorant Garamond',serif;font-size:14px;cursor:pointer;letter-spacing:1px;}
+.nav-btn:active{transform:scale(0.95);}
+.counter{font-size:10px;color:var(--text-dim);text-align:center;letter-spacing:1px;margin:4px 0;}
+/* Onboarding */
+.onboard-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:100;display:flex;align-items:center;justify-content:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:20px;}
+.onboard-overlay.hidden{display:none;}
+.onboard{background:#161b22;border:1px solid rgba(196,168,130,0.1);border-radius:16px;padding:24px 20px;max-width:380px;width:100%;}
+.onboard h2{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:300;color:#c4a882;letter-spacing:2px;text-align:center;margin-bottom:12px;}
+.onboard p{font-size:12px;line-height:1.6;color:#e6ddd0;opacity:0.85;margin-bottom:10px;}
+.onboard .hl{color:#c4a882;}
+.onboard .dismiss{display:block;margin:14px auto 0;background:rgba(196,168,130,0.1);border:1px solid rgba(196,168,130,0.25);color:#c4a882;padding:10px 32px;border-radius:12px;font-family:'Cormorant Garamond',serif;font-size:14px;cursor:pointer;}
+.info-btn{position:fixed;top:calc(10px+env(safe-area-inset-top));right:14px;background:none;border:none;color:var(--text-dim);padding:6px;cursor:pointer;z-index:10;}
+</style>
+</head>
+<body>
+
+<button class="info-btn" id="infoBtn"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="8.5"/><path d="M10 13v-2m0-3.5h.01"/></svg></button>
+
+<div class="onboard-overlay" id="onboard">
+  <div class="onboard">
+    <h2>Ethics Dilemmas</h2>
+    <p>Daily ethical scenarios with <span class="hl">no right answer</span>. Read the dilemma, choose your position, and see how others responded.</p>
+    <p>After choosing, you'll see <span class="hl">simulated poll results</span> showing how people typically split on each question. Use these as <span class="hl">conversation starters</span> — at dinner, in class, with friends.</p>
+    <p>Each dilemma includes a <span class="hl">discussion prompt</span> to deepen the conversation.</p>
+    <button class="dismiss" id="dismissOnboard">Start Thinking</button>
+  </div>
+</div>
+
+<div class="header">
+  <h1>Ethics Dilemmas</h1>
+  <div class="sub">No right answers &middot; Just honest ones</div>
+</div>
+<div class="counter" id="counter"></div>
+<div id="cardContainer"></div>
+<div class="nav">
+  <button class="nav-btn" id="btnPrev">Previous</button>
+  <button class="nav-btn" id="btnNext">Next</button>
+</div>
+
+<script>
+const DILEMMAS=[
+  {scenario:'Your best friend confides that they\'re cheating on their partner — someone you\'re also close with. Your friend begs you not to say anything. The partner later asks you directly: "Is something going on?"',
+   question:'Do you tell the truth?',
+   choices:['Tell the truth','Protect your friend\'s secret','Deflect without lying','Tell the partner to ask their partner'],
+   pcts:[38,22,24,16],
+   discuss:'Loyalty vs. honesty. Is it worse to betray a friend\'s confidence or to let someone live in deception? Does the partner\'s direct question change your obligation?'},
+  {scenario:'You find a wallet on the street containing $500 cash, a driver\'s license, and family photos. You\'re struggling financially and this money would cover your overdue rent. The wallet owner lives across town.',
+   question:'What do you do?',
+   choices:['Return everything','Return the wallet, keep the cash','Keep everything','Mail it anonymously'],
+   pcts:[62,12,4,22],
+   discuss:'Most people say they\'d return it all. But would they really? Does financial desperation change the moral calculus? Is anonymous return a coward\'s compromise or a kind solution?'},
+  {scenario:'Your company is about to lay off 20% of staff. You overhear your manager say your colleague and friend is on the list. They\'re about to sign a lease on an expensive apartment, not knowing they\'ll lose their income in two weeks.',
+   question:'Do you warn them?',
+   choices:['Warn them immediately','Stay silent — it\'s confidential','Hint without specifics','Report that you overheard'],
+   pcts:[44,18,28,10],
+   discuss:'Corporate confidentiality vs. personal loyalty. Does the fact that it will materially harm them (signing a lease) change your obligation? What about your own job security if you leak?'},
+  {scenario:'A self-driving car must make an impossible choice: swerve left and hit one elderly pedestrian, or swerve right and hit two children. Going straight means killing the car\'s passenger. The car must decide in milliseconds.',
+   question:'How should the car be programmed?',
+   choices:['Minimize total deaths','Protect the passenger','Random choice','Never make such a choice'],
+   pcts:[45,15,12,28],
+   discuss:'This is the trolley problem scaled to technology. Who programs morality into machines? Should a car ever sacrifice its passenger? Is "random" actually the fairest option?'},
+  {scenario:'You discover that a widely-used children\'s charity has been spending 70% of donations on executive salaries and marketing, and only 30% reaches children. They still help more children than any alternative in the region.',
+   question:'Do you continue donating?',
+   choices:['Stop donating immediately','Continue — they still help kids','Donate but advocate for reform','Switch to a smaller, more efficient charity'],
+   pcts:[22,14,28,36],
+   discuss:'Effectiveness vs. efficiency. Is it better to support an imperfect large organization or a perfect small one? Does the percentage matter if the absolute impact is still highest?'},
+  {scenario:'Your teenage child comes to you and says they want to drop out of high school to pursue a career as a content creator. They already have 200,000 followers and are earning $3,000/month. They\'re miserable in school.',
+   question:'What do you do?',
+   choices:['Support the dropout','Insist they finish school','Compromise: online school + content','Let them decide entirely'],
+   pcts:[8,32,42,18],
+   discuss:'Education vs. entrepreneurship. Is a diploma a safety net or a cage? How much autonomy should a teenager have over their future? Does the income change the equation?'},
+  {scenario:'A new genetic test can predict with 95% accuracy whether your unborn child will develop a serious but manageable chronic illness (like Type 1 diabetes). The test is optional and covered by insurance.',
+   question:'Do you take the test?',
+   choices:['Yes — knowledge is power','No — won\'t change anything','Yes, but wouldn\'t act on it','Depends on the condition'],
+   pcts:[48,18,14,20],
+   discuss:'The right not to know vs. the power of preparation. Would the knowledge cause unnecessary anxiety during pregnancy? Does "manageable" change the ethics compared to a fatal condition?'},
+  {scenario:'You\'re a juror. The defendant is clearly guilty based on evidence, but you believe the law they violated is unjust — possession of a small amount of marijuana in a state where it\'s still illegal. The mandatory minimum sentence is 5 years.',
+   question:'How do you vote?',
+   choices:['Guilty — follow the law','Not guilty — jury nullification','Guilty with a note to the judge','Refuse to participate'],
+   pcts:[30,38,20,12],
+   discuss:'Jury nullification is legal but controversial. Is a juror\'s job to enforce the law or to deliver justice? What happens to the rule of law if jurors routinely ignore laws they disagree with?'},
+];
+
+let currentIdx=0;
+const userChoices={};
+
+function render(idx){
+  currentIdx=idx%DILEMMAS.length;
+  const d=DILEMMAS[currentIdx];
+  const chosen=userChoices[currentIdx];
+  document.getElementById('counter').textContent=`${currentIdx+1} of ${DILEMMAS.length}`;
+
+  let html=`<div class="card">
+    <div class="num">Dilemma ${currentIdx+1}</div>
+    <div class="scenario">${d.scenario}</div>
+    <div class="question">${d.question}</div>
+    <div class="choices">`;
+
+  d.choices.forEach((c,i)=>{
+    const sel=chosen===i?'selected':'';
+    const rev=chosen!==undefined?'revealed':'';
+    html+=`<div class="choice ${sel} ${rev}" data-idx="${i}">
+      <span class="c-text">${c}</span>
+      <span class="c-pct">${d.pcts[i]}%</span>
+      <div class="c-bar"><div class="c-bar-fill" style="width:${chosen!==undefined?d.pcts[i]:0}%"></div></div>
+    </div>`;
+  });
+
+  html+=`</div>
+    <div class="discuss${chosen!==undefined?' show':''}">
+      <div class="d-label">Discussion Prompt</div>
+      <div class="d-text">${d.discuss}</div>
+    </div>
+  </div>`;
+
+  document.getElementById('cardContainer').innerHTML=html;
+
+  // Choice handlers
+  document.querySelectorAll('.choice').forEach(el=>{
+    el.addEventListener('click',()=>{
+      if(userChoices[currentIdx]!==undefined) return;
+      userChoices[currentIdx]=parseInt(el.dataset.idx);
+      render(currentIdx); // Re-render with results
+    });
+  });
+}
+
+document.getElementById('btnNext').addEventListener('click',()=>render(currentIdx+1));
+document.getElementById('btnPrev').addEventListener('click',()=>render(currentIdx-1+DILEMMAS.length));
+
+// Onboarding
+const onboard=document.getElementById('onboard');
+if(localStorage.getItem('ethics-onboarded')) onboard.classList.add('hidden');
+document.getElementById('dismissOnboard').addEventListener('click',()=>{onboard.classList.add('hidden');localStorage.setItem('ethics-onboarded','1');});
+document.getElementById('infoBtn').addEventListener('click',()=>{onboard.classList.remove('hidden');});
+
+render(0);
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
